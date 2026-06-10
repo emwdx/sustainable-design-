@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sustainable Design — Course Navigator</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked@9/marked.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-deep:   #172f27;
+      --green-mid:    #1e4035;
+      --green-accent: #6ecfbe;
+      --green-muted:  #4d9080;
+      --green-faint:  #eef7f4;
+      --text-primary: #1a1a1a;
+      --text-muted:   #5a7a72;
+      --border:       #d0e4de;
+      --bg:           #f4f7f5;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    #sidebar {
+      width: 260px;
+      min-width: 260px;
+      background: var(--green-deep);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.12) transparent;
+    }
+
+    #sidebar-header {
+      padding: 26px 18px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .brand-eyebrow {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--green-accent);
+      opacity: 0.7;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #e8f2ef;
+      margin-top: 4px;
+      line-height: 1.25;
+    }
+
+    .brand-meta {
+      font-size: 11px;
+      color: #658f85;
+      margin-top: 4px;
+    }
+
+    .nav-section { padding: 16px 0 8px; }
+
+    .nav-section + .nav-section {
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .nav-section-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #4d8074;
+      padding: 0 18px 7px;
+    }
+
+    .nav-item {
+      display: block;
+      padding: 6px 18px 6px 21px;
+      font-size: 12.5px;
+      color: #a8cdc5;
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      line-height: 1.35;
+      transition: background 0.1s, color 0.1s;
+    }
+
+    .nav-item:hover {
+      background: rgba(255,255,255,0.06);
+      color: #e8f2ef;
+    }
+
+    .nav-item.active {
+      background: rgba(110,207,190,0.1);
+      color: #e8f2ef;
+      border-left-color: var(--green-accent);
+    }
+
+    #main {
+      flex: 1;
+      overflow-y: auto;
+      height: 100vh;
+    }
+
+    #doc-bar {
+      position: sticky;
+      top: 0;
+      background: rgba(244,247,245,0.93);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 44px;
+      font-size: 12px;
+      z-index: 100;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    #doc-bar-section { color: #8ab0a8; }
+    #doc-bar-sep     { color: #b0c8c3; }
+    #doc-bar-title   { font-weight: 600; color: #2a5a50; }
+
+    #content-area {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 44px 44px 80px;
+    }
+
+    #welcome {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 48px 44px 80px;
+    }
+
+    .welcome-heading {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--green-deep);
+      line-height: 1.2;
+    }
+
+    .welcome-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      margin-bottom: 40px;
+      max-width: 520px;
+      line-height: 1.6;
+    }
+
+    .welcome-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .welcome-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 18px 12px;
+    }
+
+    .welcome-card-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--green-muted);
+      margin-bottom: 12px;
+    }
+
+    .welcome-card ul { list-style: none; }
+
+    .welcome-card li {
+      font-size: 12.5px;
+      color: #2a5a50;
+      padding: 5px 0;
+      border-bottom: 1px solid #eaf3f0;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      line-height: 1.35;
+      transition: color 0.1s;
+    }
+
+    .welcome-card li:last-child { border-bottom: none; }
+    .welcome-card li:hover { color: var(--green-deep); font-weight: 600; }
+
+    .welcome-card li::before {
+      content: '';
+      display: block;
+      width: 5px;
+      min-width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--green-accent);
+      margin-top: 5px;
+    }
+
+    #content-area h1 {
+      font-size: 25px;
+      font-weight: 700;
+      color: var(--green-deep);
+      margin: 0 0 8px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #c8e0d8;
+      line-height: 1.25;
+    }
+
+    #content-area h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1c3d33;
+      margin: 36px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #deecea;
+    }
+
+    #content-area h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #255048;
+      margin: 26px 0 8px;
+    }
+
+    #content-area h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #255048;
+      margin: 18px 0 6px;
+    }
+
+    #content-area p {
+      margin-bottom: 14px;
+      color: #1e1e1e;
+      line-height: 1.72;
+    }
+
+    #content-area ul, #content-area ol {
+      margin: 0 0 14px 24px;
+    }
+
+    #content-area li {
+      margin-bottom: 5px;
+      color: #1e1e1e;
+      line-height: 1.6;
+    }
+
+    #content-area blockquote {
+      border-left: 4px solid var(--green-accent);
+      margin: 22px 0;
+      padding: 12px 18px;
+      background: var(--green-faint);
+      border-radius: 0 6px 6px 0;
+      font-style: italic;
+      color: #255048;
+    }
+
+    #content-area blockquote p { margin-bottom: 0; color: #255048; }
+
+    #content-area hr {
+      border: none;
+      border-top: 1px solid #d8e8e2;
+      margin: 30px 0;
+    }
+
+    #content-area em   { color: #3a3a3a; }
+    #content-area strong { color: #111; }
+    #content-area a    { color: #237060; }
+    #content-area a:hover { color: var(--green-deep); }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border: 1px solid #c8e0d8;
+      border-radius: 8px;
+    }
+
+    #content-area table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      line-height: 1.55;
+      min-width: 480px;
+    }
+
+    #content-area thead tr {
+      background: var(--green-deep);
+      color: #e8f2ef;
+    }
+
+    #content-area th {
+      padding: 9px 13px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      vertical-align: top;
+    }
+
+    #content-area tbody tr { border-bottom: 1px solid #deecea; }
+    #content-area tbody tr:nth-child(even) { background: #f2faf6; }
+    #content-area tbody tr:nth-child(odd)  { background: #fff; }
+    #content-area tbody tr:last-child { border-bottom: none; }
+
+    #content-area td {
+      padding: 9px 13px;
+      vertical-align: top;
+      border-right: 1px solid #deecea;
+    }
+
+    #content-area td:last-child { border-right: none; }
+    #content-area td:first-child { font-weight: 600; }
+
+    #content-area td ul, #content-area td ol {
+      margin: 6px 0 2px 18px;
+    }
+
+    #content-area td li {
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div id="sidebar-header">
+
+    <div class="brand-title">Sustainable Design</div>
+    <div class="brand-meta">Grade 11–12 · Course Navigator</div>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+
+<main id="main">
+  <div id="doc-bar">
+    <span id="doc-bar-section"></span>
+    <span id="doc-bar-sep"></span>
+    <span id="doc-bar-title"></span>
+  </div>
+  <div id="view"></div>
+</main>
+
+
+<!-- ════════════════════════════════════════════════════
+     EMBEDDED FILE CONTENTS
+     ════════════════════════════════════════════════════ -->
+
+<script type="text/x-markdown" id="fc-course-description">
+## Sustainable Design
+*Grade 11–12 | One semester | Project-based | Social Studies or Design credit*
+
+This course treats design as an economic, environmental, and social act. Every product encodes decisions about who benefits, who pays, and what gets left behind.
+
+Students investigate how incentives shape design choices and distribute costs across workers, communities, and ecosystems. They research and interview users, build and test physical prototypes using fabrication tools, and argue in writing for their design decisions, including what those decisions don't resolve.
+
+Each unit starts with a real-world provocation that students must analyze and respond to through making. Assessment is project-based and draws on three proficiency scales covering sustainability thinking, design process, and technology use.
+
+Students may earn a Social Studies or Design elective credit. Both tracks share the same course and the same expectations.
+</script>
+
+<script type="text/x-markdown" id="fc-sustainability-claude">
+## Sustainability Proficiency Scale
+
+| Course: Sustainable Design |  |
+| :---- | :---- |
+| **Competency: Applying Disciplinary Concepts and Tools** |  |
+| **Standard (Measurement Topic): Sustainability** |  |
+| **Duration: One-Semester** |  |
+| **4.0** | In addition to exhibiting score 3.0 performance, in depth inferences and applications that show complexity and/or integration. <ul><li><em>Synthesizes how a design decision distributes costs and benefits across different groups, and defends a sustainable solution while naming its limits.</em></li><li><em>Synthesizes interactions across environmental, social, and economic systems to show how improving one dimension creates tension or cost in another, and reasons through those tensions deliberately.</em></li><li><em>Analyzes how incentives produce a range of costs and benefits for different groups, weighing whose well-being is prioritized and whose is not (e.g., environmental justice, opportunity gaps).</em></li><li><em>Defends a sustainable design decision while acknowledging its limits, including which issues or stakeholders the solution does not address and why.</em></li></ul> |
+| **3.5** | In addition to score 3.0 performance, in depth inferences and application with partial success (score 4.0 content). |
+| **3.0** | <ul><li><em>Analyzes how design decisions and incentives create costs and benefits across systems, and applies sustainability principles to improve a product, service, or system.</em></li><li><em>Analyzes how a single design decision creates trade-offs across environmental, social, and economic systems together, rather than one system at a time.</em></li><li><em>Analyzes how incentives shape a design or economic choice, and explains the resulting costs and benefits for the individuals, businesses, or groups affected.</em></li><li><em>Applies sustainability principles and terminology to evaluate an existing product, service, or system, and proposes a more sustainable version with justification.</em></li></ul> |
+| **2.5** | No major errors or omissions regarding the simpler details and processes (score 2.0 content) and partial knowledge of the more complex ideas and processes (score 3.0 content). |
+| **2.0** | <ul><li>Explains how design and economic decisions affect well-being, using core sustainability terminology.</li><li>With guidance, describes how a design decision affects an environmental, social, or economic system (often one system at a time).</li><li>Explains how a specific economic decision or incentive affects the well-being of individuals, businesses, or society, using provided examples.</li><li>Correctly uses core sustainability terminology (e.g., triple bottom line, circular economy, life cycle analysis, cradle-to-cradle, greenwashing) to describe a product, service, or system.</li></ul> |
+| **1.5** | Partial knowledge of the simpler details and processes (score 2.0 content), but major errors or omissions regarding the more complex ideas and processes (score 3.0 content). |
+| **1.0** | With help, partial understanding of some of the simpler details and processes (score 2.0 content) and some of the more complex ideas and processes (3.0 content). |
+| **0.5** | With help, partial understanding of some of the simpler details and processes (score 2.0 content), but not the more complex ideas and processes (score 3.0 content). |
+
+| Proficiency Scale Score Clarifications |  |  |
+| :---- | :---- | :---- |
+| **Score 2.0:** The building blocks of the learning. Focus on content/vocabulary that should be mastered by the learner rather than trying to include all the knowledge and skills necessary to accomplish the Score 3.0. Score 2.0 will likely align to lower levels of Bloom's taxonomy and/or DOK Level 2. Typical command terms: List, Explain, Discuss, Identify, Describe, Compare | **Score 3.0** The priority standard(s). Standards often align to upper levels of Bloom's taxonomy and/or DOK Level 3 or Marzano's New Taxonomy. Typical command terms: Apply, Analyze, Contrast, Interpret, Synthesize, Similar Transfer | **Score 4.0** In depth inferences and application and/or deeper levels of complexity, sophistication, and/or transfer. Score 4.0 does not equate to more work or learning at the next grade level, but rather a higher level of performance that integrates and applies the contents of the entire scale. Score 4.0 tasks will likely align to upper levels of Bloom's taxonomy and/or DOK Level 4. Typical command terms: Evaluate, Infer, Conclude, Dissimilar Transfer |
+
+---
+
+Shorthand: L2 = explains effects on well-being with guidance. L3 = analyzes incentives and costs independently and improves a design. L4 = synthesizes trade-offs across systems and groups.
+
+L2 vocabulary set. L2 is where foundational knowledge lives, so the course glossary anchors here. Students should be able to use these terms accurately: triple bottom line, biodegradable, circular economy, cradle-to-cradle, cradle-to-grave, linear economy, demographics, innovation, obsolescence, life cycle analysis (LCA), usability, ergonomics, resources, well-being, incentives, environmental justice, opportunity gaps, greenwashing, demand.
+
+Anti-patterns when using this scale. Do not let a project earn L3 on the strength of a clever build alone. A well-made prototype with no analysis of incentives or costs is L2 work in a nicer wrapper. L3 requires the analytical move, not just the artifact. Do not collapse the three systems into one at L4. If a student only analyzes environmental impact thoroughly and mentions cost in passing, that is strong L3, not L4. L4 is the integration across all three and the reasoning about distribution. Do not treat "uses the vocabulary" as the ceiling. Terminology is L2 foundational knowledge. A student can use every term correctly and still not analyze a single incentive. Do not omit the Group vs. Individual tag on any assessment built from this scale.
+</script>
+
+<script type="text/x-markdown" id="fc-sustainability-gpt">
+## Sustainability Proficiency Scale (Alternate Version)
+
+| Course: Sustainable Design — GPT 5.5 Version |  |
+| :---- | :---- |
+| **Competency: Applying Disciplinary Concepts and Tools** |  |
+| **Standard (Measurement Topic): Sustainability** |  |
+| **Duration: One-Semester** |  |
+| **4.0** | In addition to exhibiting score 3.0 performance, in depth inferences and applications that show complexity and/or integration. <ul><li><em>Analyzes how incentives and design choices create different costs, benefits, and impacts for different groups, then uses that analysis to improve a product, service, or system.</em></li><li><em>Explains how incentives influence the choices of users, businesses, communities, or decision makers.</em></li><li><em>Analyzes how a design decision creates environmental, social, and economic costs and benefits for different groups.</em></li><li><em>Identifies tensions or tradeoffs within a design, such as affordability vs. durability, convenience vs. waste, or business profit vs. community well-being.</em></li><li><em>Uses evidence to justify a revision that improves sustainability while acknowledging what the design does not solve.</em></li></ul> |
+| **3.5** | In addition to score 3.0 performance, in depth inferences and application with partial success (score 4.0 content). |
+| **3.0** | <ul><li><em>Independently explains how design decisions affect environmental, social, and economic well-being.</em></li><li><em>Explains how a product, service, or system affects individuals, businesses, communities, and society.</em></li><li><em>Applies triple bottom line thinking to evaluate environmental, social, and economic effects.</em></li><li><em>Uses relevant evidence from research, life cycle analysis, user research, or economic analysis to support claims about sustainability.</em></li><li><em>Makes design decisions that respond to identified sustainability needs rather than only making something appealing, functional, or technically interesting.</em></li></ul> |
+| **2.5** | No major errors or omissions regarding the simpler details and processes (score 2.0 content) and partial knowledge of the more complex ideas and processes (score 3.0 content). |
+| **2.0** | <ul><li>Uses sustainability concepts to describe basic impacts of a product, service, or system with guided support.</li><li>Defines and uses key sustainability terms, such as triple bottom line, circular economy, linear economy, cradle-to-cradle, cradle-to-grave, life cycle analysis, resources, incentives, well-being, environmental justice, greenwashing, and demand.</li><li>Identifies basic environmental, social, or economic effects of a product, service, or system.</li><li>Describes how one design choice may affect people, businesses, or society.</li><li>Uses a teacher-provided tool or framework to organize sustainability thinking.</li></ul> |
+| **1.5** | Partial knowledge of the simpler details and processes (score 2.0 content), but major errors or omissions regarding the more complex ideas and processes (score 3.0 content). |
+| **1.0** | With help, partial understanding of some of the simpler details and processes (score 2.0 content) and some of the more complex ideas and processes (3.0 content). |
+| **0.5** | With help, partial understanding of some of the simpler details and processes (score 2.0 content), but not the more complex ideas and processes (score 3.0 content). |
+
+| Proficiency Scale Score Clarifications |  |  |
+| :---- | :---- | :---- |
+| **Score 2.0:** The building blocks of the learning. Focus on content/vocabulary that should be mastered by the learner rather than trying to include all the knowledge and skills necessary to accomplish the Score 3.0. Score 2.0 will likely align to lower levels of Bloom's taxonomy and/or DOK Level 2. Typical command terms: List, Explain, Discuss, Identify, Describe, Compare | **Score 3.0** The priority standard(s). Standards often align to upper levels of Bloom's taxonomy and/or DOK Level 3 or Marzano's New Taxonomy. Typical command terms: Apply, Analyze, Contrast, Interpret, Synthesize, Similar Transfer | **Score 4.0** In depth inferences and application and/or deeper levels of complexity, sophistication, and/or transfer. Score 4.0 does not equate to more work or learning at the next grade level, but rather a higher level of performance that integrates and applies the contents of the entire scale. Score 4.0 tasks will likely align to upper levels of Bloom's taxonomy and/or DOK Level 4. Typical command terms: Evaluate, Infer, Conclude, Dissimilar Transfer |
+</script>
+
+<script type="text/x-markdown" id="fc-design-process">
+## Design Process Proficiency Scale
+
+| Course: Sustainable Design |  |
+| :---- | :---- |
+| **Competency: Design Process** |  |
+| **Standard (Measurement Topic): Design Process** ISTE 1.4a Students know and use a deliberate design process for generating ideas, testing theories, creating innovative artifacts or solving authentic problems. |  |
+| **Duration: One-Semester** |  |
+| **4.0** | In addition to exhibiting score 3.0 performance, in depth inferences and applications that show complexity and/or integration. <ul><li>The student creates multiple iterations (at least 3) based on the feedback they received and can test for multiple aspects of the design (Size, aesthetic, fit, weight, fabricating, functionality, etc)</li><li>Deeper research to authentically connect with the user, task, and environment through interviews and having them be a part of the design process to identify and solve a real-world problem.</li><li>Has clarity on the process but is flexible in modifying the steps in order to deliver a higher quality finished product based on new design specifications or issues encountered.</li><li>Being able to completely start over from designs that are not working.</li></ul> |
+| **3.5** | In addition to score 3.0 performance, in depth inferences and application with partial success (score 4.0 content). |
+| **3.0** | **The learner will:** In order to create something for themselves or for a client, a student will engage in an iterative design process. This process involves several key steps, including ideating, communication, justifications, prototyping, feedback, final product creation, and reflecting. It's important to note that some, if not all, of these steps may need to be repeated multiple times in response to feedback (teachers, peers, prototypes, clients). <ul><li>Conduct interviews to understand the needs and perspectives of stakeholders.</li><li>Reflect after each step of the process by sharing challenges, new insights, modifications, justifications, strategies for creation.</li></ul> |
+| **2.5** | No major errors or omissions regarding the simpler details and processes (score 2.0 content) and partial knowledge of the more complex ideas and processes (score 3.0 content) |
+| **2.0** | **Engage in an iterative design process where they generate, prototype, test, and refine ideas to create effective solutions. Accurately use the following vocabulary to go through the steps of the design process:** Empathy, define, ideate, prototype, test, implement. **Empathy:** Understand the scenario **Define:** Problem definition, criteria and constraints **Ideate:** Divergent thinking and convergent thinking. **Prototype:** Modifications **Implement:** Presentation of solution **Demonstrate the steps of the design process by…** <ul><li>I can use empathy to identify and define the problem, and to ensure a thorough understanding of the problem scenario.</li><li>I can establish the criteria and constraints for the success of a solution.</li><li>I can engage in divergent thinking to generate a quantity and variety of ideas.</li><li>I can analyze generated ideas to determine their potential in responding to the criteria and constraints.</li><li>I can iteratively make changes and improve the design solution.</li><li>I can justify the modifications based on feedback and/or my own understanding of the problem.</li><li>I can reflect after each step of the process by sharing challenges, failures, and/or modifications to the solution.</li></ul> |
+| **1.5** | Partial knowledge of the simpler details and processes (score 2.0 content), but major errors or omissions regarding the more complex ideas and processes (score 3.0 content). |
+| **1.0** | With help, partial understanding of some of the simpler details and processes (score 2.0 content) and some of the more complex ideas and processes (3.0 content). |
+| **0.5** | With help, partial understanding of some of the simpler details and processes (score 2.0 content), but not the more complex ideas and processes (score 3.0 content). |
+
+| Proficiency Scale Score Clarifications |  |  |
+| :---- | :---- | :---- |
+| **Score 2.0:** The building blocks of the learning. Focus on content/vocabulary that should be mastered by the learner rather than trying to include all the knowledge and skills necessary to accomplish the Score 3.0. Score 2.0 will likely align to lower levels of Bloom's taxonomy and/or DOK Level 2. Typical command terms: List, Explain, Discuss, Identify, Describe, Compare | **Score 3.0** The priority standard(s). Standards often align to upper levels of Bloom's taxonomy and/or DOK Level 3 or Marzano's New Taxonomy. Typical command terms: Apply, Analyze, Contrast, Interpret, Synthesize, Similar Transfer | **Score 4.0** In depth inferences and application and/or deeper levels of complexity, sophistication, and/or transfer. Score 4.0 does not equate to more work or learning at the next grade level, but rather a higher level of performance that integrates and applies the contents of the entire scale. Score 4.0 tasks will likely align to upper levels of Bloom's taxonomy and/or DOK Level 4. Typical command terms: Evaluate, Infer, Conclude, Dissimilar Transfer |
+</script>
+
+<script type="text/x-markdown" id="fc-technology-scale">
+## Technology Use Proficiency Scale
+
+| Course: Sustainable Design |  |
+| :---- | :---- |
+| **Competency: Technology Use** ISTE 1.3c Students curate information from digital resources using a variety of tools and methods to create collections of artifacts that demonstrate meaningful connections or conclusions. |  |
+| **Standard (Measurement Topic): Technology Use** |  |
+| **Duration: One-Semester** |  |
+| **4.0** | In addition to exhibiting score 3.0 performance, in depth inferences and applications that show complexity and/or integration. (Must have at least 2 of the 3 listed below:) <ul><li>The student independently explores, researches, and tinkers in order to create a complex design that combines multiple techniques.</li><li>The student creates a complex design that solves an authentic problem and applies the design to address a problem/need.</li><li>The student creates a complex design that uses a variety of tools in order to develop an original and intricate design.</li></ul> |
+| **3.5** | In addition to score 3.0 performance, in depth inferences and application with partial success (score 4.0 content). |
+| **3.0** | **The learner will:** <ul><li>Ensure quality execution in their work by using appropriate tools and materials, following best practices and techniques, and producing work that is well-crafted and aesthetically pleasing.</li><li>Demonstrate an understanding of fabrication tools and processes in order to build and create solutions.</li><li>Understand when to use different levels of graphical modeling.</li><li>Using recycled materials to safely create physical models in order to further develop ideas.</li><li>Properly use Rhino to accurately communicate a design idea in order for it to be fabricated: Scale (Proportions and Dimensions), Commands, Layers, Object Properties.</li><li>Use the commands in Rhino to test a design.</li></ul> |
+| **2.5** | No major errors or omissions regarding the simpler details and processes (score 2.0 content) and partial knowledge of the more complex ideas and processes (score 3.0 content) |
+| **2.0** | **The learner will:** Explore materials to understand their properties, create prototypes, and ensure accuracy and precision in their work. Additionally, they will understand the specifications and limitations of tools and machines. Accurately use the terminology for Rhino, Vinyl cutter, Laser cutter, and physical modeling techniques and tools. <ul><li>I can interact with and analyze materials to communicate their properties and characteristics.</li><li>I can understand that tools and machines have different specifications and limitations that can affect the final product.</li><li>I can use napkin sketching with annotations to communicate ideas quickly.</li><li>I can use product sketching to develop ideas further and communicate details about the design by using arrows, colors, and line weight.</li><li>I can ensure accuracy and precision in my work by checking and double-checking my designs, prototypes, and final products for any errors or inconsistencies.</li><li>I can properly save, upload, and share files to be fabricated on the appropriate machine.</li></ul> |
+| **1.5** | Partial knowledge of the simpler details and processes (score 2.0 content), but major errors or omissions regarding the more complex ideas and processes (score 3.0 content). |
+| **1.0** | With help, partial understanding of some of the simpler details and processes (score 2.0 content) and some of the more complex ideas and processes (3.0 content). |
+| **0.5** | With help, partial understanding of some of the simpler details and processes (score 2.0 content), but not the more complex ideas and processes (score 3.0 content). |
+
+|  Proficiency Scale Score Clarifications |  |  |
+| :---- | :---- | :---- |
+| **Score 2.0:** The building blocks of the learning. Focus on content/vocabulary that should be mastered by the learner rather than trying to include all the knowledge and skills necessary to accomplish the Score 3.0. Score 2.0 will likely align to lower levels of Bloom's taxonomy and/or DOK Level 2. Typical command terms: List, Explain, Discuss, Identify, Describe, Compare | **Score 3.0** The priority standard(s). Standards often align to upper levels of Bloom's taxonomy and/or DOK Level 3 or Marzano's New Taxonomy. Typical command terms: Apply, Analyze, Contrast, Interpret, Synthesize, Similar Transfer | **Score 4.0** In depth inferences and application and/or deeper levels of complexity, sophistication, and/or transfer. Score 4.0 does not equate to more work or learning at the next grade level, but rather a higher level of performance that integrates and applies the contents of the entire scale. Score 4.0 tasks will likely align to upper levels of Bloom's taxonomy and/or DOK Level 4. Typical command terms: Evaluate, Infer, Conclude, Dissimilar Transfer |
+</script>
+
+<script type="text/x-markdown" id="fc-rubric-builder">
+# Project Rubric Builder Guide
+
+This guide builds two artifacts for a single project: a project description and a rubric for each proficiency scale the project assesses. The proficiency scale describes a competency in the abstract. These artifacts make it concrete for one project, with one product, for these students. The governing idea is that the project is designed so the product itself generates the evidence. If the only way to assess a scale is to add a separate artifact on top of the project, the project is underdesigned. Fix the project rather than bolt on a reflection.
+
+## How to use this in a prompt
+
+Provide a rough project idea, the proficiency scale or scales the project should assess, and any constraints such as time, group size, and deliverable format. Produce a project description and, for each scale, one rubric. Never merge two scales into one rubric. Each scale gets its own, because the point is to see whether the project can carry each competency on its own terms. Stop after the artifacts. The pre-mortem that stress-tests them is a separate, human, in-person step run once these exist.
+
+## The architecture you are working inside
+
+These scales use a 2.0 to 4.0 structure. Treat it as Marzano intended.
+
+L3 is the target. It is the standard as written, the level a proficient student reaches independently. A project rubric's L3 must still require the scale's L3 cognitive move, expressed in this project's terms.
+
+L2 is the foundational floor. Simpler content, vocabulary, and teacher-supported process. It is what a student can do before they can do the target.
+
+L4 is beyond the target. It is a qualitative shift, not a heavier workload. Synthesis, integration, stakeholder awareness, or metacognition. A rubric breaks the moment its L4 reads like L3 with more volume.
+
+Hold that distinction through every step. Most weak rubrics fail by blurring L3 and L4, or by letting effort and polish stand in for the target.
+
+## Step 1 — Write the project description backward from the scale
+
+Start from the scale, not the activity. Design the task so that doing it well produces the evidence each level calls for. Walk the scale's focus areas and make sure the product naturally requires each one. If a focus area has no home in the deliverable, change the deliverable.
+
+Pay special attention to L4. A qualitative shift only appears if the task creates the conditions for it: a real trade-off to weigh, a stakeholder whose interests collide with another's, a point where two systems pull against each other. If the project is a fast build with a single clean outcome, it may have no room for L4 at all. That is allowed, but it must be a choice. Either build in the dimension that opens L4, or cap the project lower and say so.
+
+Write the description so a student reading it understands what they will make, for whom, and under what constraints, and so a teacher reading it can see where each competency will show up in the finished product.
+
+## Step 2 — Locate each focus area in the product
+
+For each scale, name where in the deliverable a student would demonstrate each focus area. Point to an actual artifact feature, decision, or section. This is the bridge between the description and the rubric. If you cannot name the location, the description from Step 1 still has a gap.
+
+## Step 3 — Translate each level into observable, project-specific language
+
+For L2, L3, and L4, rewrite the scale's criteria in the concrete terms of this project. Three rules.
+
+Name the specifics. Replace the scale's general nouns with the actual ones this project puts in front of students.
+
+Point to evidence, not adjectives. Every cell should describe something a grader can see in the product or in the student's documented decisions. "Shows strong analysis" is not a criterion.
+
+Preserve the jump. Check that L4 still asks for the qualitative shift. If a student could satisfy your project L4 by doing more L3 work, rewrite it.
+
+Default to rewriting all three levels in project language. Use a single-point form, where only L3 is expressed in project terms, only if the team already works that way.
+
+## Step 4 — Tag Group or Individual
+
+Decide whether every team member earns the same mark on this rubric or whether it is scored per student, and state it on the document. This is not optional. It changes how the grade is applied and how shared versus individual evidence is read.
+
+## What to output
+
+For each project: one project description, and one rubric per scale, each tagged Group or Individual. If the project caps below L4 for a scale, state that ceiling on the rubric and note why in a line. Then stop. Do not evaluate, critique, or pre-mortem the artifacts. That happens later, in person, with the people who will teach or author them.
+
+## Illustration of the translation move
+
+A scale criterion is written in general verbs and objects, for example: analyze how a factor influences a choice, and identify the costs and benefits it creates for different groups. The project rubric replaces each general term with the specific factor, choice, and groups this project puts in front of students, and points to the place in the deliverable where a grader can see it. The criterion does not change. Its variables get filled in by the project.
+</script>
+
+
+
+<script type="text/x-markdown" id="fc-unit-project">
+# What Now? — From Waste to Worth
+
+**Course:** Sustainable Design (Grade 11–12)
+**Unit Duration:** Approximately 4–5 weeks
+**Group Size:** Individual or teams of 2–3
+**Technology Focus:** Laser cutter and sewing machine
+
+---
+
+## The Provocation
+
+On the first day of the unit, a 45 kg cube of discarded clothing and textile scraps is dropped in the middle of the classroom. The teacher says:
+
+> *"Everything in here needs to be sold, designed, and converted into something new. You have five weeks. Start thinking."*
+
+That cube is not a prop. It represents a fraction of the textile waste a single mid-sized school generates — and a tiny fraction of what the fashion industry discards globally every day. Someone made these clothes. Someone bought them. Someone threw them away. Now they are yours.
+
+---
+
+## The Challenge
+
+Design and fabricate one original product — or a small, cohesive collection of two to three items — made entirely from the reclaimed materials in the cube. The product must be something a real person would actually buy. It has a target user, a proposed price, and a reason to exist beyond the fact that it is made of scraps.
+
+Both the laser cutter and the sewing machine must be used in the final product. The combination of precision cutting and textile construction is not a constraint imposed for its own sake — it is an invitation to think about what each tool makes possible that the other cannot.
+
+---
+
+## What You Will Make
+
+**1. A finished physical product** — fabricated from reclaimed textile materials, using both the laser cutter and the sewing machine. The product must be functional, well-constructed, and intended for a specific named user.
+
+**2. A design process portfolio** — a running record of every significant step: your initial material audit, your research, your sketches, your iterations, your test results, your feedback, and your reflections after each major stage. The portfolio is not assembled at the end. It is built as you go.
+
+**3. A sustainability analysis** — a written document (individual, even when the product is a team effort) that analyzes the trade-offs your design created. This is not a sales pitch. It is an honest accounting: what your design improves, what it costs, who benefits, who does not, and what the incentives were that created 45 kg of waste in the first place.
+
+---
+
+## Constraints
+
+- All fabric and textile materials must come from the cube. No purchasing new fabric.
+- The final product must incorporate work done on both the laser cutter and the sewing machine.
+- The product must have a named, specific target user (not "anyone" or "teenagers").
+- The sustainability analysis must include a proposed retail price with a brief justification of how that price reflects real costs.
+- The design portfolio is individual. Even in a team, each student maintains their own.
+
+---
+
+## Where the Learning Lives
+
+This project is built around three proficiency scales. A teacher reading the portfolio, the product, and the sustainability analysis should be able to see evidence of all three.
+
+**Sustainability** lives primarily in the sustainability analysis and in the pricing and positioning decisions documented in the portfolio. The product itself is the proposal — the analysis is where the thinking is shown.
+
+**Design Process** lives in the portfolio from start to finish. The evidence is the documented arc: what the student understood at the beginning, how feedback and failure changed that understanding, and what they would do differently if they started again.
+
+**Technology** lives in the product itself and in the documented fabrication decisions: which tool was used at which moment and why, what material behavior required adjustment, how precision was achieved or recovered.
+
+---
+
+## Public Audience
+
+Products from this unit will be displayed at a school design showcase. Some may be offered for sale. Proceeds, if any, will be directed toward a cause the class selects. The product needs to be exhibition-ready — not just finished, but presented in a way that invites a stranger to understand what it is, who it is for, and why it exists.
+
+---
+
+## A Note on the Cube
+
+The cube is not a metaphor. It is the actual material condition of this unit. What is in there is what you have. Some of it will be beautiful. Some of it will be difficult to work with. Some of it will surprise you. The constraint is real, and it is the point.
+</script>
+
+<script type="text/x-markdown" id="fc-unit-idm">
+# IDM Blueprint: What Now? — From Waste to Worth
+
+| Inquiry Design Model (IDM) Blueprint | | | | |
+| ----- | :---- | :---- | ----- | ----- |
+| **Compelling Question** | **Can design solve the problem of what fashion leaves behind — or does it only delay the same ending?** | | | |
+| **Content Angle** | Economics and Environmental Systems: how market incentives externalize the true costs of textile production and disposal onto workers, communities, and ecosystems — and what design can and cannot do about it. | | | |
+| **Staging the Compelling Question** | A 45 kg cube of discarded clothing and textile scraps is dropped in the classroom. Students have five minutes of silent observation, then five minutes of open discussion. No instructions are given. The teacher then says: *"Everything in here needs to be sold, designed, and converted into something new."* The compelling question is not posed directly — it emerges from the object. Students are asked to write one sentence about what they think they might make, and one sentence about what they don't know yet. The cube stays in the room for the entire unit. | | | |
+| **Supporting Question 1** | | | **Supporting Question 2** | **Supporting Question 3** |
+| What happens to a piece of clothing after it is thrown away — and who is affected along the way? | | | What incentives drive the overproduction and disposal of textiles, and who pays the costs that the price tag doesn't reflect? | Can redesigning discarded materials address the root causes of textile waste, or only its symptoms? |
+| **Formative Performance Task** | | | **Formative Performance Task** | **Formative Performance Task** |
+| Material audit and supply chain annotation. Students catalog their portion of the cube, identify fiber content and material type where possible, research the origin and disposal pathway of one representative garment, and annotate a supply chain diagram from raw fiber to landfill or resale. Students document what each stage costs environmentally, socially, and economically — and who bears each cost. *(Classes 1–2; portfolio checkpoint)* | | | Sustainability analysis seed notes. Students draft — not polish — a working document that names the specific incentives that produced the waste in the cube, identifies at least two groups who bear costs not reflected in original retail prices, and connects those findings to the design decisions they are making in their own product. *(Class 8; portfolio checkpoint)* | Peer critique and iteration record. After presenting a physical prototype to a small group, students document the feedback received and write a justification for what they are changing and what they are keeping — including a reasoned explanation for any feedback they are choosing not to follow. The record must show the product changed as a result of outside input. *(Class 7; portfolio checkpoint)* |
+| **Featured Sources** | | | **Featured Sources** | **Featured Sources** |
+| "The True Cost" (2015 documentary, dir. Andrew Morgan) — overview of fast fashion's human and environmental toll. Ellen MacArthur Foundation, *A New Textiles Economy: Redesigning Fashion's Future* (2017) — data on global textile waste volumes and circular economy frameworks. Teacher-curated supply chain diagrams showing the garment production pipeline from fiber to retail to disposal. | | | Fashion Revolution, *Fashion Transparency Index* (current year edition) — how brands do and do not disclose supply chain conditions. EPA data on textile waste generation and landfill rates. Case studies selected by teacher: one example of a brand or initiative that argues design can address waste (e.g., Patagonia Worn Wear, The Renewal Workshop); one critique of greenwashing or upcycling-as-distraction that argues systemic change is the only meaningful response. | Teacher-curated examples of products made from reclaimed textiles across a range of price points, with their proposed justifications for price. Student-generated interview notes from conversations with at least one potential user. Physical objects: the students' own prototypes and iteration artifacts, which become sources of evidence in their analysis. |
+| **Summative Performance Task** | **Argument** | Individual sustainability analysis document. Students construct a written argument — not a product pitch — that addresses the compelling question using their own design decisions as primary evidence. The argument must analyze how at least one design decision creates trade-offs across environmental, social, and economic systems simultaneously; trace the incentive structure that produced the waste the student worked with; justify the proposed retail price as a reflection of real costs; and explicitly name what the design does not resolve and why. The argument directly answers whether design can address root causes or only symptoms — and must take a position supported by evidence. | | |
+| | **Extension** | The finished physical product, fabricated from reclaimed textile materials using both the laser cutter and the sewing machine. The product is the argument made tangible. At the exhibition, students present the product using the language of their sustainability analysis — not a sales pitch, but an honest accounting of what the object improves, what it cost to make, and what it cannot fix. | | |
+| **Taking Informed Action** | **Understand:** | Students understand that textile waste is not primarily a recycling problem but a systemic incentive problem. The conditions that produced the 45 kg cube — cheap offshore labor, externalized environmental cost, fast trend cycles, and disposability culture — are not addressed by the existence of the cube or by what students make from it. Design is a response, not a solution. | | |
+| | **Assess:** | Students assess, through their own design process, how far a product-level intervention can reach. The sustainability analysis requires them to honestly evaluate which stakeholders benefit from their product, at what price, and which issues remain unaddressed. Students distinguish between improvements and solutions. | | |
+| | **Act:** | Students exhibit finished products at a school design showcase, communicating the trade-offs in their design to visitors rather than selling its virtues. Any proceeds from sales are directed to a cause the class selects, with a documented rationale for why that cause connects to the problems the unit raised. | | |
+</script>
+
+<script type="text/x-markdown" id="fc-unit-pacing">
+# Pacing Guide: What Now? — From Waste to Worth
+12 classes, 80 minutes each, every other day, approximately 5 weeks of calendar time.
+
+Each class entry has a session focus, approximate time splits, what students produce by the end, and what should be in the portfolio that day. Portfolio checkpoint means students should have documented that item before leaving.
+
+---
+
+## Phase 1, Provocation and Material Reality
+
+### Class 1. The Cube Arrives
+
+Focus. Launch the provocation. Begin understanding the material.
+
+| Time | Activity |
+|------|----------|
+| 0–10 min | Drop the cube. No instructions yet. Give students 5 minutes of silent observation, then 5 minutes of open discussion. What do you notice? What do you feel? What questions do you have? |
+| 10–25 min | Introduce the challenge, constraints, and three deliverables: product, portfolio, sustainability analysis. Walk through the rubrics briefly, not to teach the scale, but so students know what they're building toward. |
+| 25–55 min | Material audit begins. Teams or individuals sort through their portion of the cube and catalog what they have. That includes fabric types, approximate quantities, condition, and fiber content where identifiable. Students photograph and annotate their materials. |
+| 55–75 min | Whole-class share-out. What did people find? What surprised them? Introduce the question that will run through the unit. Who made this, and how did it end up here? |
+| 75–80 min | Portfolio prompt. Write one sentence about what you think you might make, and one sentence about what you don't know yet. |
+
+Portfolio checkpoint. Material catalog with photographs and annotations. Opening reflection.
+
+---
+
+### Class 2. Testing Materials and Tracing the Supply Chain
+
+Focus. Understand what the materials can do. Begin the sustainability context.
+
+| Time | Activity |
+|------|----------|
+| 0–15 min | Laser test session, in rotation or whole class if equipment allows. Students cut and engrave small swatches from their materials at different power and speed settings. Note what burns, what melts, what cuts cleanly, and what flames. This is safety and science simultaneously. |
+| 15–30 min | Sewing machine test session. Students work through thread, tension, and needle selection, sewing test seams on their materials and noting how the fabric behaves. This is documentation, not production. |
+| 30–55 min | Mini-lesson on the life of a fast fashion garment, from fiber to factory to closet to landfill. Focus on the incentive structures. Why is fast fashion cheap? Who bears the cost the price tag doesn't reflect? Students annotate a supply chain diagram for one of the garments in their pile, or a representative type. |
+| 55–75 min | Sustainability vocabulary introduction. Students define and apply these terms to their specific materials. That includes linear economy, circular economy, cradle-to-grave, triple bottom line, and life cycle analysis. Not a vocabulary quiz. The goal is students connecting the terms to the cube in front of them. |
+| 75–80 min | Portfolio prompt. What is one cost of the garment in front of you that is not reflected in what it originally sold for? Who paid that cost? |
+
+Portfolio checkpoint. Material test results with documented settings. Supply chain annotation. Vocabulary applied to at least one garment from the cube.
+
+---
+
+## Phase 2, Empathy and Definition
+
+### Class 3. User Interviews and Problem Definition
+
+Focus. Design is for someone. Find out who.
+
+| Time | Activity |
+|------|----------|
+| 0–15 min | Introduce the interview as a design tool, not a survey, not a conversation about the product (which doesn't exist yet), but a conversation about a person's life, habits, and values. Model one interview with a student volunteer. |
+| 15–50 min | Student interviews. Students conduct at least one 10–15 minute conversation with a potential user, whether a peer, a teacher, a family member they contact remotely, or someone in the building. The goal is to find a real need or context. Document who they talked to, what questions they asked, what they learned, and what surprised them. |
+| 50–70 min | From the interview, draft a design brief. Who is this for (specific named person or type)? What does this product need to do? What does it need to feel like? What constraints apply? Students write their criteria and constraints. |
+| 70–80 min | Pair-share design briefs. Peer gives one piece of feedback. Is the user specific enough that you could test the product with a real person? |
+
+Portfolio checkpoint. Interview notes, raw and summarized. Draft design brief with criteria and constraints.
+
+Between Class 3 and Class 4, students should be thinking about product directions. No formal assignment, but the brief is in hand.
+
+---
+
+### Class 4. Laser Cutter Skills and Ideation Launch
+
+Focus. Build the tool skill. Open the idea space.
+
+| Time | Activity |
+|------|----------|
+| 0–25 min | Laser cutter skills session. File preparation covers vector vs. raster, file format requirements, and setting layers for cut, engrave, or score. Students prepare a simple test file and run it on scrap material. Focus on the file-to-machine workflow, not the final product. |
+| 25–55 min | Divergent ideation. Students sketch a minimum of five distinct product concepts, not variations on one idea, but genuinely different directions. Annotations required. What is it, who is it for, what materials from the cube does it use, what role does the laser cutter play, what role does the sewing machine play. Fast and rough is fine. Volume matters here. |
+| 55–75 min | Gallery walk. Students post their five sketches. Peers leave sticky notes with one concept they'd actually want to own and one question they have about that direction. |
+| 75–80 min | Portfolio prompt. Which concept surprised you, either because you didn't expect to draw it, or because the feedback surprised you? |
+
+Portfolio checkpoint. Five annotated concept sketches. Gallery walk feedback received and a one-sentence response to it.
+
+---
+
+## Phase 3, Convergence and Fabrication Planning
+
+### Class 5. Sewing Machine Skills and Concept Selection
+
+Focus. Build the second tool skill. Commit to a direction.
+
+| Time | Activity |
+|------|----------|
+| 0–25 min | Sewing machine skills session. Techniques covered include flat-felled seams for durability, French seams for raw-edge fabrics, basic topstitching, and finishing for laser-cut edges, which behave differently than sewn edges on wovens. Students practice on scrap material and document which techniques suit which of their materials. |
+| 25–45 min | Students review their five sketches and gallery feedback. Apply convergent thinking. Which concept best fits the material they actually have, the user they interviewed, and both tools? Students select one direction and write a one-paragraph justification. Not "I liked it best" but "this material can support this construction method, and this user needs this specific thing." |
+| 45–70 min | Begin the developed product sketch for the selected concept, annotated with dimensions, material assignments, seam or cut lines, and laser vs. sewing decisions. This sketch should be specific enough that someone else could attempt to build from it. |
+| 70–80 min | Teacher circulates for quick verbal check-ins. Is the concept feasible with the materials available? Is both tools' use genuinely motivated? |
+
+Portfolio checkpoint. Concept selection justification. Developed annotated product sketch, draft to be refined before Class 7.
+
+---
+
+### Class 6. Prototype Planning and First Cuts
+
+Focus. Move from sketch to physical. Use the scrap materials, not the good ones.
+
+| Time | Activity |
+|------|----------|
+| 0–20 min | Finalize the developed sketch. Confirm dimensions, cut plan, and material allocation. Students identify which parts of their material supply go to prototyping vs. final fabrication. |
+| 20–55 min | First prototype begins. Using offcuts and lower-quality scraps from the cube, students begin cutting and assembling a first version of their product. The goal is not a finished product. It is a physical question. Does this idea work in three dimensions? |
+| 55–75 min | Stop fabrication. Assess the prototype. What worked, what failed, what do you now know that you didn't know from the sketch? Document in the portfolio. |
+| 75–80 min | Portfolio prompt. What is the biggest gap between what you drew and what you built? What does that gap tell you? |
+
+Portfolio checkpoint. First prototype or documented attempt. Written assessment of prototype against criteria and constraints. Photograph of prototype.
+
+---
+
+## Phase 4, Iteration
+
+### Class 7. Peer Critique and Second Iteration
+
+Focus. Let outside eyes change the design.
+
+| Time | Activity |
+|------|----------|
+| 0–30 min | Structured peer critique. Students present their prototype to a group of 2–3 peers. The protocol is simple. Here is what it is. Here is who it's for. Here is what I'm not sure is working. Peers respond to the specific question asked before offering other observations. Feedback is documented by the presenter, not the giver, so the presenter is writing while being critiqued. |
+| 30–55 min | Students identify what they will change for the second iteration and write a justification. What feedback am I acting on? What am I choosing not to change, and why? Both responses matter equally. Explaining why you're ignoring feedback is a design decision. |
+| 55–80 min | Second iteration begins. Students may refine the laser cut file, adjust the construction sequence, or rework a structural element. At least one change from feedback must be visible in the second prototype. |
+
+Portfolio checkpoint. Critique notes received. Written response covering what changes, what stays, and why for both. Second iteration begun with documented rationale.
+
+---
+
+### Class 8. Second Iteration Completion and Teacher Conferences
+
+Focus. Finish iteration two. Mid-unit check-in on all three scales.
+
+| Time | Activity |
+|------|----------|
+| 0–40 min | Students continue and complete the second iteration. Both laser cutter and sewing machine in active use. Teacher circulates and conducts brief 5-minute individual or team conferences, checking portfolio documentation and asking one question from each rubric. Can you show me where the incentive analysis is? Can you show me where you changed direction because of feedback? Can you show me a fabrication decision you made based on material testing? |
+| 40–65 min | Sustainability analysis seed. Students draft notes, not the final document, toward their sustainability analysis. What are the environmental trade-offs of their design decisions so far? Who benefits from the product and at what price point? What incentives produced the waste they're working with? These notes become the raw material for the final document. |
+| 65–80 min | Portfolio stage reflection. Looking at your portfolio so far, what is the strongest evidence you have, and where is there a gap? |
+
+Portfolio checkpoint. Completed second prototype or clear documentation of what was attempted and why it is still in progress. Sustainability analysis seed notes. Mid-unit reflection.
+
+---
+
+## Phase 5, Final Fabrication
+
+### Class 9. Third Iteration and Final Design Lock
+
+Focus. Make the move from iteration to final. Lock the design before final materials are cut.
+
+| Time | Activity |
+|------|----------|
+| 0–20 min | Students review their second prototype against the original criteria and constraints. What still needs to change? What is ready to go into final production? Write a brief decision document. Which elements are locked, which are still open. |
+| 20–55 min | For students pursuing L4 on the technology rubric, this is the session to explore a technique that combines both tools in a non-standard way. Laser-etched sewn panels, laser-cut inlays, scored folds for 3D textile forms. Students not pursuing this still move toward final fabrication. Teacher supports independent exploration without directing it. |
+| 55–80 min | Begin final laser cut files. Confirm scale, material settings based on earlier tests, and cut plan. First final pieces cut and examined. Do not sew final assembly today. Verify cuts first. |
+
+Portfolio checkpoint. Final design decision document. Third iteration documentation if applicable. First final cut pieces photographed with notes on material behavior.
+
+---
+
+### Class 10. Final Fabrication, Primary Session
+
+Focus. Build the final product.
+
+| Time | Activity |
+|------|----------|
+| 0–70 min | Primary fabrication session. Students complete laser cutting of final pieces and begin final sewing assembly. Teacher circulates to observe individual fabrication work for technology rubric evidence. Students photograph their own work in progress, at the laser cutter and at the sewing machine, as individual evidence even in team projects. |
+| 70–80 min | End-of-session documentation. Photograph the current state of the product. Note what is complete and what remains. Write what you will prioritize next session. |
+
+Portfolio checkpoint. In-progress photographs with individual student visible. Fabrication notes for the session.
+
+This is the last full fabrication session before finishing work. Students who are behind should flag it now.
+
+---
+
+## Phase 6, Finishing and Presentation
+
+### Class 11. Finishing Work and Sustainability Analysis
+
+Focus. Complete the product. Write the analysis.
+
+| Time | Activity |
+|------|----------|
+| 0–40 min | Finishing work. Edge treatment, final seams, surface details, any remaining laser work. The product should be exhibition-ready by the end of this session. Students who finish early begin portfolio completion. |
+| 40–75 min | Sustainability analysis writing. Students use the seed notes from Class 8 and their full portfolio to write the sustainability analysis document. Teacher available for conferences. Some questions to guide the writing. Have you analyzed a design decision across all three systems, environmental, social, and economic, at once? Have you traced the incentives that produced the cube? Have you justified the price? Have you named what your design does not solve? |
+| 75–80 min | Peer read of sustainability analysis draft. One piece of feedback. Where is the analysis strongest, and where does it describe without analyzing? |
+
+Portfolio checkpoint. Finished or near-finished product. Sustainability analysis draft. Portfolio should be substantially complete.
+
+---
+
+### Class 12. Exhibition and Portfolio Submission
+
+Focus. Show the work. Submit everything.
+
+| Time | Activity |
+|------|----------|
+| 0–20 min | Students set up exhibition stations. Product displayed with a brief label showing who it's for, what it's made of, and the proposed price. One sentence from the sustainability analysis captures the most important trade-off. |
+| 20–55 min | Design showcase and open gallery. Peers, teachers, and any invited guests circulate. Students present their product when approached, using the language of the sustainability analysis, not a pitch but an honest accounting. |
+| 55–70 min | Final portfolio reflection, written individually. What would you do differently if you had six more weeks? What do you now understand about textile waste that you didn't before the cube landed? |
+| 70–80 min | Submission. Portfolios and sustainability analyses submitted. Teacher collects individual fabrication evidence. |
+
+All deliverables are due. Finished physical product. Design process portfolio (individual). Sustainability analysis (individual). Individual fabrication evidence.
+
+---
+
+## Deliverable Timeline Summary
+
+| Deliverable | Due |
+|-------------|-----|
+| Material catalog and opening reflection | End of Class 1 |
+| Material test results and vocabulary application | End of Class 2 |
+| Interview notes and design brief | End of Class 3 |
+| Five concept sketches | End of Class 4 |
+| Concept selection justification and developed sketch | End of Class 5 |
+| First prototype and assessment | End of Class 6 |
+| Critique documentation and iteration 2 rationale | End of Class 7 |
+| Sustainability analysis seed notes and mid-unit reflection | End of Class 8 |
+| Final design lock document | End of Class 9 |
+| In-progress fabrication photographs | End of Class 10 |
+| Sustainability analysis draft | End of Class 11 |
+| All final deliverables | End of Class 12 |
+
+---
+
+## Notes for Teachers
+
+Classes 6–10 will have high demand on the laser cutter. If only one machine is available, plan a rotation and schedule students ahead of time so no one loses fabrication time waiting. Students with simpler cut files should go earlier to leave the long sessions for complex work.
+
+Students often want to write the sustainability analysis as a reflection on the project experience. Push back on that. The analysis asks them to reason about systems and incentives. It's closer to an economics task than a journal entry. The seed notes in Class 8 matter because students need thinking time before writing time.
+
+The product can be a team effort. The portfolio, sustainability analysis, and fabrication photographs are not. If a team product makes it impossible to distinguish individual fabrication work, ask each student to document a specific component they personally built and photograph themselves doing it.
+
+Classes 9 and 10 are the most likely to compress under time pressure. Protect Class 11 for finishing and writing. Students still fabricating in Class 11 won't have time to write a real sustainability analysis. If the class is running behind, reduce the scope of the product rather than cutting the analysis.
+</script>
+
+<script type="text/x-markdown" id="fc-unit-rubric-sustainability">
+# Rubric: Sustainability
+Project: What Now? — From Waste to Worth
+Scale: Sustainability, Applying Disciplinary Concepts and Tools
+Scoring: Individual. This applies to each student's sustainability analysis document, regardless of whether the product was made in a team.
+
+---
+
+## Where This Scale Lives in the Product
+
+The sustainability analysis is the primary evidence for this scale. Secondary evidence appears in the design process portfolio, in the reasoning behind design decisions like material selection, construction method, and pricing.
+
+The material and supply chain research section is where students trace the original clothing back to the conditions that produced it and discarded it. The design decision justification is where trade-offs become visible. The retail price justification is where incentive analysis shows up most clearly. The sustainability analysis document is where all three systems get connected and reasoned through.
+
+A well-made product with no analysis of incentives or costs is L2 work regardless of craft quality. L3 requires the analytical move, not just the artifact.
+
+---
+
+## Score 4.0
+
+In addition to all L3 performance.
+
+- Student connects how at least one specific design decision, like the retail price set, the construction technique chosen, or which materials from the cube to prioritize, creates costs and benefits for at least two distinct groups in ways that pull against each other. Setting a higher price to reflect true labor costs makes the product more economically honest but less accessible to buyers with fewer resources. Choosing labor-intensive hand-finishing creates a more durable product but raises production cost.
+
+- Student defends the design while naming what it doesn't resolve. That might mean acknowledging that upcycling 1 kg of fabric doesn't address the incentive structures that produced the other 44 kg, or that the product stays out of reach for the people most harmed by fast fashion labor conditions.
+
+- Student works through at least one tension that crosses all three systems at once, not just names it. The reasoning shows how getting better in one area creates a real cost in another.
+
+---
+
+## Score 3.0
+
+Target standard. Proficient independent performance.
+
+- Student independently analyzes how at least one of their own design decisions creates trade-offs across environmental, social, and economic systems together, not one system at a time. A student might analyze how choosing synthetic blended fabric from the cube affects environmental outcomes, since synthetic fibers may not biodegrade and can shed microplastics, and social ones, since blended fabrics often come from garments made under lower-cost labor conditions. That's different from noting each effect separately.
+
+- Student explains how specific incentives shaped the decisions that produced the 45 kg of waste. Demand for cheap goods, fast trend cycles, and offshore labor economics are common ones. The analysis names the costs those incentives put on garment workers, consumers, the environment, or local economies.
+
+- Student proposes their redesigned product with a written justification explaining how it improves on the original product's end-of-life path, whether landfill, incineration, or export, using sustainability terms accurately. Required terms include circular economy, triple bottom line, life cycle analysis, and cradle-to-cradle vs. cradle-to-grave.
+
+---
+
+## Score 2.0
+
+Foundational knowledge, with guidance.
+
+- With guidance or using a provided framework, student describes how decisions about the original clothing affected environmental, social, or economic well-being. Where it was likely made, why it was discarded, what it's made of. Usually one system at a time.
+
+- Student correctly uses core sustainability vocabulary to describe either the textile waste problem or their own product. Required terms include triple bottom line, circular economy, linear economy, life cycle analysis, cradle-to-cradle, cradle-to-grave, greenwashing, biodegradable, well-being, and incentives. Vocabulary use is accurate even if the analysis is basic.
+
+- Student explains how a specific economic factor, like the low cost of fast fashion, the disposability of synthetic materials, or retailer incentives to overproduce, affected the well-being of at least one group, using a provided example or a case discussed in class.
+
+---
+
+## Notes
+
+L3 is the target. A student can name every vocabulary term correctly and still be at L2 if they don't analyze a single incentive or cross-system trade-off independently.
+
+L4 requires that the tension across groups and systems be worked through, not just named. Noting that someone is harmed is an observation. Tracing who specifically bears which cost, why, and what that means for the solution's limits is L4.
+</script>
+
+<script type="text/x-markdown" id="fc-unit-rubric-design">
+# Rubric: Design Process
+Project: What Now? — From Waste to Worth
+Scale: Design Process, ISTE 1.4a
+Scoring: Individual. Each student maintains and is assessed on their own process portfolio, even in a team.
+
+---
+
+## Where This Scale Lives in the Product
+
+The process portfolio is the primary evidence for this scale. The physical product is a secondary signal. It can confirm or complicate what the portfolio claims, but a well-made product without a documented process doesn't satisfy L3. The portfolio is assessed as a living record, not for polish, but for evidence of genuine iteration.
+
+The material audit and empathy section shows how the student understood what they had and who they were designing for before narrowing to a direction. The ideation pages show divergent thinking, meaning the quantity and variety of ideas before convergence. The iteration documentation shows dated entries recording what changed between versions, what prompted the change, and what the student expected the change to achieve. The feedback records show who provided input, what they said, and how the student responded, including cases where they chose not to follow the feedback. Stage reflections are written entries after each major phase. The interview or user conversation notes show documented contact with at least one person outside the design team.
+
+---
+
+## Score 4.0
+
+In addition to all L3 performance.
+
+- Student documents at least three distinct iterations, each testing a different dimension of the design. The three dimensions might include structural integrity of seams and fabric joins, aesthetic or visual response from a user, wearability or functional usability, behavior of laser-cut edges on different fabric weights, or durability under the conditions of use. Each iteration is documented with what was tested, what the result was, and what decision it informed.
+
+- Student documents at least one moment where the original design direction was not working, whether a failed prototype, a material that behaved unexpectedly, or feedback that required a significant change, and pivots with a documented rationale that explains why the change was necessary rather than optional. The portfolio shows the turn, not just the recovery.
+
+- The student adapts the process itself when new information, material realities, or feedback demand it, and explains in writing why the process changed, not just what changed.
+
+---
+
+## Score 3.0
+
+Target standard. Proficient independent performance.
+
+- Student conducts at least one interview or direct conversation with a potential user, peer, or community member before finalizing the product direction. The conversation is documented. Who was spoken with, what questions were asked, what was learned, and how it influenced the design. The interview is not ornamental. Evidence of its influence appears somewhere in the documented design decisions.
+
+- Student iterates on their design at least twice in response to feedback received from peers, teacher, or their own testing. Each iteration is documented with the feedback that prompted it and the student's written justification for the change made. Justification goes beyond "I thought it looked better." It connects the change to the criteria, the user, or a material reality discovered in prototyping.
+
+- Student reflects in writing after each major stage of the process, addressing at minimum what challenged them, what they learned, what they modified, and what they would approach differently in a future project. Reflections are honest and specific, not summaries of what happened.
+
+- Every significant design decision visible in the final product is traceable to an entry in the portfolio. A teacher should be able to look at the product and find where each major choice was made in the record.
+
+---
+
+## Score 2.0
+
+Foundational knowledge, with guidance.
+
+- Each stage of the design process appears in the portfolio with correct vocabulary. That includes empathy, define, ideate, prototype, test, and implement. Each stage has at least one documented entry.
+
+- Student establishes and records criteria and constraints for the product before beginning ideation. The portfolio should show what the product must do, who it is for, what materials it must use, what tools are available, and what limitations apply.
+
+- Student generates multiple ideas through divergent thinking. At minimum five distinct concepts are documented through annotated sketches before converging on one direction. Sketches include annotations that explain intent, not just appearance.
+
+- Student documents at least one modification made during the prototyping stage, with a brief explanation of what was changed and why. The modification may be prompted by teacher or peer feedback. The student doesn't need to have identified it independently.
+
+- Student reflects after each stage of the process, documenting challenges, failures, and changes. Reflections may be brief and may require prompting.
+
+---
+
+## Notes
+
+The portfolio is assessed on evidence of genuine process, not on neatness, volume, or consistency of format. A messy portfolio that shows real iteration and honest reflection is stronger evidence than a clean one that records a linear path.
+
+L4 does not mean three iterations of the same test. The difference is that different aspects of the design get tested across iterations, structural, aesthetic, and functional, rather than repeating the same check with slight variations.
+</script>
+
+<script type="text/x-markdown" id="fc-unit-rubric-technology">
+# Rubric: Technology Use
+Project: What Now? — From Waste to Worth
+Scale: Technology Use, ISTE 1.3c
+Scoring: Individual. Each student must provide individual fabrication evidence, including photographs, process documentation, or teacher observation, showing their own work at the laser cutter and sewing machine, even when the final product is a team effort.
+
+Unit note: The technology proficiency scale includes references to Rhino. For this unit, Rhino applies only as it relates to preparing vector cut files for the laser cutter. The primary technology targets are the laser cutter and the sewing machine.
+
+---
+
+## Where This Scale Lives in the Product
+
+The final physical product is the primary evidence for this scale. Secondary evidence comes from the process portfolio, specifically the fabrication documentation. That includes annotated sketches, material tests, photographs of work in progress, file screenshots, and notes on tool settings and decisions. A product that works but has no documented fabrication process leaves L3 evidence incomplete.
+
+The material audit shows documented testing of scrap materials for their properties and behavior under the laser and under the needle. Cut file documentation, meaning saved files, screenshots, or printouts, shows laser cut files prepared and used. Fabrication photographs or observation records show that the individual student operated both machines. Portfolio annotations capture notes on tool settings, decisions about stitch type, laser power and speed, seam allowance, and edge treatment. The final product itself is assessed for craft quality, dimensional accuracy, and appropriate tool use.
+
+---
+
+## Score 4.0
+
+In addition to all L3 performance. Must meet at least 2 of the 3 criteria below.
+
+- Criterion A, technique exploration. Student independently researches, tests, and applies a fabrication technique that combines laser cutting and sewing in a way beyond what was taught in class. Examples include laser-etched surface patterns on finished sewn panels, laser-cut decorative inlays sewn into a garment seam, scored fold lines used to create three-dimensional textile forms, or laser-cut appliqué shapes stitched onto a base fabric. The exploration is documented in the portfolio. The record should show what was tried, what failed, and what was adapted.
+
+- Criterion B, functional integration. The student's design requires both tools to solve a specific functional need of the named target user, in a way that wouldn't be possible using only one tool. The portfolio explains why both tools were necessary, not just that they were used.
+
+- Criterion C, original and intricate design. The student's final product shows original design complexity, in pattern, construction, surface treatment, or form, that required tinkering beyond standard techniques. Complexity comes from the student's independent problem-solving, not from following a class example.
+
+---
+
+## Score 3.0
+
+Target standard. Proficient independent performance.
+
+- Student executes the final product with quality craftsmanship using both the laser cutter and the sewing machine. Quality means seams are appropriate for the material and use, edges are treated appropriately including consideration of how laser-cut synthetic edges behave vs. woven edges, dimensions are accurate relative to the intended design, and the product holds together under the conditions it is designed for.
+
+- Student makes and documents intentional choices about when to use the laser cutter versus the sewing machine. These choices are visible in the product and explained in the portfolio. Tool selection is driven by the material and the design need, not by habit or convenience.
+
+- Student tests scrap or reclaimed materials before cutting final pieces, using offcuts from the cube for early prototypes and material tests, and adjusts laser settings or sewing technique based on what those tests show. Adjustment decisions are documented.
+
+- Student uses annotated product sketches to communicate the design before fabrication, with dimensions, material notes, and seam or cut lines indicated. These sketches precede fabrication and show enough specificity that someone else could use them.
+
+- Student correctly prepares, names, saves, and uploads a cut file to the laser cutter, and can troubleshoot basic issues such as file scale, material flatness, and power settings for the specific fabric tested.
+
+---
+
+## Score 2.0
+
+Foundational knowledge, with guidance.
+
+- Student accurately identifies and describes the properties of their specific reclaimed textile materials. That means fiber content where determinable, weight, stretch, texture, and how the materials responded to heat in the laser test and to the needle in the sewing test. Description includes practical implications for fabrication, such as whether the material frays, how it responds to the laser at different power settings, and whether it requires a specific needle type or stitch length.
+
+- Student explains the specifications and limitations of both the laser cutter and the sewing machine as they apply to their materials. That includes minimum laser settings for cutting without burning, risk of flaming on synthetic fibers, appropriate kerf to account for in pattern sizing, and sewing machine needle and thread selection for the fabric weight in hand.
+
+- Student uses napkin sketching with annotations to quickly record ideas and uses more developed product sketching to communicate design details including arrows indicating construction sequence, labels for materials, and indication of scale.
+
+- Student can correctly save a file in the format required for the laser cutter software, upload it, and confirm it is to the correct scale before cutting.
+
+- Student checks measurements, tests on scrap material before cutting final pieces, and corrects errors before they become permanent.
+
+---
+
+## Notes
+
+Craftsmanship is visible and gradeable. L3 does not require a perfect product. It requires evidence that the student understood the tools and materials well enough to make intentional choices and catch their own errors. A product with one visible mistake that the portfolio shows the student noticed and attempted to address is stronger L3 evidence than a cleaner product with no documentation of decision-making.
+
+L4 Criterion A requires documentation of independent exploration. Teacher confirmation of observed tinkering, or portfolio evidence of a failed first technique and a successful second, is sufficient. A student claiming a complex technique without documentation does not meet Criterion A.
+</script>
+
+
+<!-- ════════════════════════════════════════════════════
+     NAVIGATION + RENDERING LOGIC
+     ════════════════════════════════════════════════════ -->
+<script>
+  const navData = [
+    {
+      section: 'Course',
+      items: [
+        { id: 'course-description',        label: 'Course Description' },
+        { id: 'rubric-builder',            label: 'Project Rubric Builder Guide' },
+      ]
+    },
+    {
+      section: 'Proficiency Scales',
+      items: [
+        { id: 'sustainability-claude',     label: 'Sustainability' },
+        { id: 'sustainability-gpt',        label: 'Sustainability (Alt Version)' },
+        { id: 'design-process',            label: 'Design Process' },
+        { id: 'technology-scale',          label: 'Technology Use' },
+      ]
+    },
+    {
+      section: 'Textile Waste Unit',
+      items: [
+        { id: 'unit-project',              label: 'Project Description' },
+        { id: 'unit-idm',                  label: 'IDM Blueprint' },
+        { id: 'unit-pacing',               label: '12-Class Pacing Guide' },
+        { id: 'unit-rubric-sustainability', label: 'Rubric: Sustainability' },
+        { id: 'unit-rubric-design',        label: 'Rubric: Design Process' },
+        { id: 'unit-rubric-technology',    label: 'Rubric: Technology Use' },
+      ]
+    }
+  ];
+
+  const navEl = document.getElementById('nav');
+  navData.forEach(section => {
+    const div = document.createElement('div');
+    div.className = 'nav-section';
+    div.innerHTML = `<div class="nav-section-label">${section.section}</div>`;
+    section.items.forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'nav-item';
+      el.textContent = item.label;
+      el.dataset.id = item.id;
+      el.addEventListener('click', () => loadFile(item.id, section.section));
+      div.appendChild(el);
+    });
+    navEl.appendChild(div);
+  });
+
+  function loadFile(id, sectionLabel) {
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    const activeEl = document.querySelector(`.nav-item[data-id="${id}"]`);
+    if (activeEl) activeEl.classList.add('active');
+
+    let label = id;
+    navData.forEach(s => s.items.forEach(i => { if (i.id === id) label = i.label; }));
+
+    document.getElementById('doc-bar-section').textContent = sectionLabel || '';
+    document.getElementById('doc-bar-sep').textContent = sectionLabel ? ' / ' : '';
+    document.getElementById('doc-bar-title').textContent = label;
+
+    const scriptEl = document.getElementById('fc-' + id);
+    const markdown = scriptEl ? scriptEl.textContent.trim() : `# Not Found\n\nNo content for id: ${id}`;
+
+    const view = document.getElementById('view');
+    view.innerHTML = `<div id="content-area">${marked.parse(markdown)}</div>`;
+
+    view.querySelectorAll('table').forEach(table => {
+      const wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+      table.parentNode.insertBefore(wrap, table);
+      wrap.appendChild(table);
+    });
+
+    document.getElementById('main').scrollTop = 0;
+  }
+
+  function showWelcome() {
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    document.getElementById('doc-bar-section').textContent = '';
+    document.getElementById('doc-bar-sep').textContent = '';
+    document.getElementById('doc-bar-title').textContent = 'Course Navigator';
+
+    const cards = navData.map(section => {
+      const items = section.items.map(item =>
+        `<li data-id="${item.id}" data-section="${section.section}">${item.label}</li>`
+      ).join('');
+      return `
+        <div class="welcome-card">
+          <div class="welcome-card-label">${section.section}</div>
+          <ul>${items}</ul>
+        </div>`;
+    }).join('');
+
+    document.getElementById('view').innerHTML = `
+      <div id="welcome">
+        <div class="welcome-heading">Sustainable Design</div>
+        <div class="welcome-sub">
+          Grade 11–12 · One semester · Project-based<br>
+          Select any document from the sidebar or from the cards below.
+        </div>
+        <div class="welcome-grid">${cards}</div>
+      </div>`;
+
+    document.querySelectorAll('#welcome li[data-id]').forEach(li => {
+      li.addEventListener('click', () => loadFile(li.dataset.id, li.dataset.section));
+    });
+  }
+
+  showWelcome();
+</script>
+
+</body>
+</html>
